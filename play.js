@@ -145,21 +145,22 @@ function draw(){
   const [a,b]=moving()
   $('controls').hidden=done
   const results=done && relay===null
+  $('packs').hash=results?'lifetime-reward':''
   const offer=$('next')
   if(results!==offer.classList.contains('after-play')){
     offer.classList.toggle('after-play',results)
     if(results)$('action').before(offer)
     else document.querySelector('main > section').after(offer)
   }
-  $('offerTitle').textContent=t('Your first Standard draw on BNB Chain', 'BNB Chain 正式游戏 · 首次 Standard 抽卡')
+  $('offerTitle').textContent=t('18+ · Standard draw on BNB Chain', '18+ · BNB Chain 正式版 Standard 抽卡')
   $('packs').textContent=t('Check sample costs ↗','查看首抽费用示例 ↗')
   $('quote-how').textContent=t("How to use “Check my quote”","如何使用「Check my quote」")
   $('watch').textContent=t("“Check my quote” opens the “Watch an address” form. Enter your public address on BSC. Choosing “Watch this address” saves it in your browser and sends it to the RPC provider. No signature needed. Address already active? Under “Lifetime offer”, choose “Review 1 Standard card” if available.","点「Check my quote」会打开「Watch an address」表单。填公开地址，无需签名。点「Watch this address」后，浏览器会保存地址并发给 RPC 服务商查询。已选地址？在「Lifetime offer」里点「Review 1 Standard card」。")
   $('cost').textContent=t('Eligible addresses get one card price waived. A draw uses a slot or extra credit. Keeper prepayment and gas cost BNB. Accepted draws are random and nonrefundable.', '符合条件的地址首次免一张卡价。消耗一次机会或额外额度，Keeper 预付和网络 Gas 仍需 BNB。抽卡随机，受理后不可退款。')
   if(results){
-    $('offerTitle').textContent=t('Your first Standard card on BNB Chain','BNB Chain 首张 Standard 卡')
+    $('offerTitle').textContent=t('18+ · Standard on BNB Chain','18+ · BNB Chain 首张 Standard 卡')
     $('cost').textContent=t('Eligible first draws waive one card price. You still need a slot or credit and BNB for Keeper and gas. Draws are random and nonrefundable.','符合条件的首抽免一张卡价。仍消耗额度，需用 BNB 预付 Keeper 和支付 Gas。抽卡随机，受理后不可退款。')
-    $('packs').textContent=t('Preview fees without a wallet ↗','免钱包查看首抽费用 ↗')
+    $('packs').textContent=t('See fees · no wallet ↗','免钱包查看首抽费用 ↗')
   }
   $('split').disabled=done || lock<0
   $('caption').textContent=lock<0?t('Locking keeps that stat at its starting value.','锁定的属性保持在起始值。'):
@@ -218,7 +219,7 @@ function draw(){
 }
 function adviceFor(task){
   if(relay)return raceFeedback(points,zh,attackGoal)
-  if(done)return t('Practice complete. Your build stays here.','练习结束。配点仅限本局。')
+  if(done)return t('Practice only. No live card.','练习结束。配点仅限本局。')
   const fixed=tags[task.lock]
   if(lock<0)return level===0?t('Tap the green SPD row to start.','点绿色的 SPD 行开始。'):
     t('Lock '+fixed+', then split the other points.','锁定 '+fixed+'，再分配剩余点数。')
