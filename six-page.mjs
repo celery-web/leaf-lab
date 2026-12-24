@@ -88,6 +88,17 @@ function row(card, index, answer){
 }
 function focusResult(){
   $('outcome').focus({preventScroll:true})
+  if(shown?.id!==undefined){
+    const card=$('moves').closest('.practice')
+    if(card.offsetHeight+12<=window.innerHeight){
+      card.scrollIntoView({block:'nearest'})
+      return
+    }
+  }
+  if(!shown){
+    const fees=$('cost').closest('.live')
+    fees.scrollIntoView({block:'nearest'})
+  }
   $('moves').scrollIntoView({block:'nearest'})
   $('outcome').scrollIntoView({block:'nearest'})
 }
@@ -121,7 +132,10 @@ function showCard(card){
     $('outcome').append(el('small',state+t(' · BNB Chain block ',' · BNB Chain 区块 ',
     ' · Bloco da BNB Chain ',' · Blok BNB Chain ')+card.block))
   }
-  $('outcome').append(el('p',t('Challenge a friend to match this score. Only the three numbers are shared.','邀朋友比一比。链接只含三项属性。',
+  if(isReal){
+    $('outcome').append(el('p',t('Practice keeps the card intact. Only stats are shared.','练习不会改卡。分享只含三项属性。',
+      'O treino não muda a carta. O link só leva os atributos.','Latihan tak mengubah kartu. Hanya angka yang dibagikan.')))
+  }else $('outcome').append(el('p',t('Challenge a friend to match this score. Only the three numbers are shared.','邀朋友比一比。链接只含三项属性。',
     'Desafie alguém a igualar sua pontuação. O link só leva os três números.','Tantang teman untuk menyamai skormu. Tautan hanya berisi tiga angka.')))
   set('next','Try the hands','去选牌',
     'Escolher cartas','Pilih kartu')
@@ -163,6 +177,45 @@ function clearCopy(){
   $('manual').value=''
   $('manual').hidden=true
   $('notice').textContent=''
+}
+// Keep the same three stats in practice. No card number or wallet goes in the link.
+function positionActions(){
+  const read=shown?.id!==undefined
+  const hand=$('moves').closest('.practice')
+  const fees=$('more').closest('.live')
+  const played=!shown&&!$('moves').hidden
+  hand.classList.toggle('scored-card',read)
+  hand.classList.toggle('scored-hand',played)
+  if(read||played){
+    hand.after(fees)
+    $('lookup').after($('club'))
+  }else if(fees.previousElementSibling===hand){
+    hand.append($('club'))
+    $('lookup').after(fees)
+  }
+  if(read){
+    $('moves').prepend($('practice'))
+    set('practice','Try a build','配点练习','Simular pontos','Simulasi poin')
+    set('more','18+ · On-chain draw costs','18+ · 正式版抽卡费用',
+      '18+ · Custos do sorteio','18+ · Biaya undian')
+    set('about','A draw uses a slot or credit. A zero card price still requires BNB for keeper prepayment and gas. Random result. Once accepted, no cancellation or refund.',
+      '抽卡需额度或额外次数。免卡价仍需用 BNB 预付结算费并付 Gas。结果随机，受理后不能取消或退款。',
+      'Sorteio aleatório. Usa uma chance ou crédito. Com preço zero, ainda há pré-pagamento do keeper e gás em BNB. Após o aceite, sem cancelamento ou reembolso.',
+      'Undian acak memakai slot atau kredit. Meski harga kartu nol, prabayar keeper dan gas tetap perlu BNB. Setelah diterima, tak bisa dibatalkan atau dikembalikan.')
+    set('cost','Preview without a wallet ↗','免连钱包查看费用 ↗',
+      'Ver sem carteira (EN) ↗','Lihat tanpa dompet (EN) ↗')
+  }else{
+    if($('practice').parentNode===$('moves'))$('chat').after($('practice'))
+    if(!played)return
+    if(language==='pt')$('cost').textContent='Ver custos sem carteira (EN) ↗'
+    if(language==='id')$('cost').textContent='Cek biaya tanpa dompet (EN) ↗'
+    set('more','18+ · How live draws work','18+ · 正式版如何抽卡',
+      '18+ · Como funciona o sorteio','18+ · Cara kerja undian')
+    set('about','Each live draw uses a slot or credit and gives one random card. Even at zero card price, Keeper prepayment and gas cost BNB. No refunds once accepted.',
+      '每抽随机发一张卡，消耗额度或额外次数。免卡价也要用 BNB 预付 Keeper 费用并支付 Gas。受理后不退款。',
+      'Cada sorteio usa uma chance ou crédito e dá uma carta aleatória. Mesmo com preço zero, o adiantamento do Keeper e o gás custam BNB. Sem reembolso após o aceite.',
+      'Tiap undian memakai slot atau kredit untuk satu kartu acak. Meski harga kartu nol, biaya awal Keeper dan gas tetap dibayar dalam BNB. Tanpa pengembalian setelah diterima.')
+  }
 }
 function draw(){
   clearCopy()
@@ -222,6 +275,7 @@ function draw(){
     'Recibos (EN)','Bukti biaya (EN)')
   $('records').href='replay.html?lang='+t('en','zh')
   $('practice').href='rematch.html?lang='+lang()+(shown?'#start='+shown.stats.join('-'):'')
+  positionActions()
 }
 
 function cancelRead(){
